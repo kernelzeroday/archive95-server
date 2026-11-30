@@ -1,7 +1,7 @@
 {
 	"tasks": {
-		"start": "deno run --permission-set=server src/main.js",
-		"build": "deno run --permission-set=build src/build.js"
+		"start": "DENO_SQLITE_PATH=/home/linuxbrew/.linuxbrew/opt/sqlite/lib/libsqlite3.so.0 deno run --permission-set=server src/main.js",
+		"build": "DENO_SQLITE_PATH=/home/linuxbrew/.linuxbrew/opt/sqlite/lib/libsqlite3.so.0 deno run --permission-set=build src/build.js"
 	},
 	"imports": {
 		"@db/sqlite": "jsr:@db/sqlite@0.13.0",

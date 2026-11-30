@@ -14,13 +14,6 @@
 		"modern": false
 	},
 	{
-		"id": "w",
-		"description": "Point unarchived URLs to Wayback Machine",
-		"invert": true,
-		"hidden": false,
-		"modern": false
-	},
-	{
 		"id": "f",
 		"description": "Render page content without frames",
 		"invert": false,

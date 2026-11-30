@@ -1,10 +1,9 @@
-// For frames inside iframes, links that target the parent browsing context as well as all Wayback Machine links need to be re-targeted to the topmost browsing context
-// - In the former's case, this is to prevent links that intend to change the page URL from only changing the iframe URL
-// - In the latter's case, this is because embedding content from the Wayback Machine is generally not a good idea
+// For frames inside iframes, links that target the parent browsing context need to be re-targeted to the topmost browsing context
+// - This is to prevent links that intend to change the page URL from only changing the iframe URL
 function updateLinks() {
-	for (const link of document.querySelectorAll('[href^="/view-"][target],[href="/deadend"][target],[href^="http://web.archive.org/"]')) {
+	for (const link of document.querySelectorAll('[href^="/view-"][target],[href="/deadend"][target]')) {
 		const href = link.getAttribute('href');
-		if ((href.startsWith('/view-') || href == '/deadend') && link.target == '_parent' && window.parent.parent == window.top || href.startsWith('http://web.archive.org/'))
+		if ((href.startsWith('/view-') || href == '/deadend') && link.target == '_parent' && window.parent.parent == window.top)
 			link.target = '_top';
 	}
 }

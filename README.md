@@ -92,7 +92,6 @@ A template configuration file containing the default values of each option can b
 ## Flags
 - `n` - Hide navigation bar
 - `p` - Disable presentation improvements
-- `w` - Don't point unarchived URLs to Wayback Machine
 - `f` - Render page content without frames
 - `s` - Render page content without JavaScript
 - `c` - Render page content without CSS

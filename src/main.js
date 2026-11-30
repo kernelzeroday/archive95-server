@@ -1506,13 +1506,13 @@ function getLinkSlices(linkInjectList, archiveInfo, flagIds, origin) {
 			// If the link is accompanied by a source, point it within the archive
 			sliceValue = `/${buildRoute('view', injectLinkEntry.source, injectLinkEntry.offset, injectFlagIds)}/${injectUrl}`;
 		else if (/^https?:/i.test(injectUrl)) {
-			if (injectLinkEntry.isAsset || flagIds.includes('w'))
-				// Do the same as above if the 'w' flag is supplied or if the link itself specifies it
+			if (injectLinkEntry.isAsset)
+				// Do the same as above if the link itself specifies it
 				// It's fine if the link goes nowhere - it's better than potentially loading off-site resources
 				sliceValue = `/${buildRoute('view', archiveInfo.source, null, injectFlagIds)}/${injectUrl}`;
 			else
-				// Otherwise, point the link to the Wayback Machine
-				sliceValue = buildWaybackLink(injectUrl, archiveInfo);
+				// The link points outside the archive and is not an asset - point it to the dead-end page
+				sliceValue = '/deadend';
 		}
 		else if (!/^[a-z]+:/i.test(injectUrl))
 			// If the link has no source and is not a full URL, point it within the archive even though it's guaranteed not to be a valid link
@@ -1741,7 +1741,6 @@ function buildNavbar(archiveInfoSet, archiveInfoIndex, flagIds, isOrphan, modern
 			'URL': displayUrl,
 			'MESSAGE': messages.map(message => `<div class="archive95-navbar-message">${message}</div>`).join('\n'),
 			'SOURCEINFO': `/sources/${archiveInfo.source}`,
-			'WAYBACK': !isOrphan ? `<a href="${buildWaybackLink(archiveInfo.url, archiveInfo)}" target="_blank">Wayback</a>` : '',
 			'LIVE': !isOrphan ? `<a href="${archiveInfo.url}" target="_blank">Live</a>` : '',
 			'RAW': `/${buildRoute('raw', archiveInfo.source, archiveInfo.offset, null)}/${archiveInfo.url}`,
 			'BROWSE': features.includes('browse') ? `<a href="/${buildRoute('browse', isOrphan ? archiveInfo.source : null, null, flagIds)}/${encodeURI(urlSegments.join('/'))}">Browse</a>` : '',
@@ -1795,7 +1794,6 @@ function buildNavbar(archiveInfoSet, archiveInfoIndex, flagIds, isOrphan, modern
 			'BROWSE': features.includes('browse') ? buildHtml(templates.compat.navbar.browse, { 'URL': `/${buildRoute('browse', isOrphan ? archiveInfo.source : null, null, flagIds)}/${encodeURI(urlSegments.join('/'))}` }) : '',
 			'RAW': `/${buildRoute('raw', archiveInfo.source, archiveInfo.offset, null)}/${archiveInfo.url}`,
 			'LIVE': !isOrphan ? buildHtml(templates.compat.navbar.live, { 'URL': archiveInfo.url }) : '',
-			'WAYBACK': !isOrphan ? buildHtml(templates.compat.navbar.wayback, { 'URL': buildWaybackLink(archiveInfo.url, archiveInfo) }) : '',
 			'SOURCEINFO': `/sources/${archiveInfo.source}`,
 			'URL': displayUrl,
 			'SOURCE': sources[archiveInfo.source].title,
@@ -1838,12 +1836,6 @@ function buildNavbar(archiveInfoSet, archiveInfoIndex, flagIds, isOrphan, modern
 	}
 
 	return navbar;
-}
-
-// Generate a link to the Wayback Machine
-function buildWaybackLink(url, archiveInfo) {
-	const timestamp = archiveInfo.date.replace(/[^\d]/g, '').substring(0, 14);
-	return `http://web.archive.org/web/${timestamp}/${url}`;
 }
 
 // Safely fill HTML template with text definitions
@@ -2157,8 +2149,6 @@ class UnarchivedError extends ArchiveError {
 			options.push(`<li><a href="/browse/${encodeURI(urlDir)}">Browse files in this directory</a></li>`);
 		if (features.includes('inlinks') && getInlinksInfo(url)[0].length > 0)
 			options.push(`<li><a href="/inlinks/${url}">See which pages link here</a></li>`);
-		if (/^(?:https?:\/*)?[^/]+\.[^/]+/i.test(url))
-			options.push(`<li><a href="http://web.archive.org/web/0/${url}">Go to the Wayback Machine</a></li>`);
 
 		super(
 			404,
